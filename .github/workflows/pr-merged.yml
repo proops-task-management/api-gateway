@@ -5,6 +5,16 @@ name: Merge -> Build + Bump Dev
 # bump-dev self-skips until DEPLOY_REPO_TOKEN exists (D12), so this is green now.
 # Deploy is NOT here — push-deploy was retired at v6 (IRD-015).
 on:
+  # Manual re-trigger of the build + GitOps handoff, with no dummy commit.
+  # Mirrors frontend-service, the reference caller (MIN-72 added it there; MIN-75
+  # brought the other four in line, and IRD-015 §Thin-caller templates now states
+  # this trigger set for all five callers). The alternative is a no-op commit
+  # crafted to dodge the paths-ignore filter below: a commit whose whole purpose
+  # is to defeat a filter. Safe at any time: the image is keyed on github.sha and
+  # bump-dev is idempotent (commit-if-changed), so a dispatch against an unchanged
+  # main exercises the whole path and writes nothing. Dispatch needs repo write
+  # access, so a fork cannot reach the deploy repo through it.
+  workflow_dispatch:
   push:
     branches: [main]
     paths-ignore:
